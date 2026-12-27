@@ -26,7 +26,7 @@
     <section class="hero"><div><span class="eyebrow">โปรโมชันประจำเดือน</span><h1>อัปเกรดคอมให้<br>คุ้มกว่าเดิมสูงสุด 30%</h1><p>อุปกรณ์คอมพิวเตอร์และไอทีครบวงจร ราคาพิเศษสำหรับคุณ</p><button class="primary" onclick="document.querySelector('#products').scrollIntoView({behavior:'smooth'})">เลือกซื้อสินค้า&nbsp; ›</button></div><div class="hero-art" aria-hidden="true"><span>🖥️</span><span class="monitor">💻</span><span>🖱️</span></div><div class="promo-note">ช้อปง่าย สบายใจ<br><strong>รับประกันทุกชิ้น</strong></div></section>
     <section id="products"><div class="section-head"><h2>สินค้าโปรโมชันประจำเดือน</h2><p id="product-count">เลือกอุปกรณ์ที่ใช่สำหรับคุณ</p></div><div class="filters" id="filters"></div><div class="products" id="products-grid"></div></section>
     <div class="content-grid"><section class="panel" id="stock"><h2>📦 สต็อกสินค้า</h2><a href="https://docs.google.com/spreadsheets/d/1pdQQ0N5l0bkyZZJeWFLst6mu3U-TWWX4VpL67J4B4FE/edit?gid=0#gid=0" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:10px;padding:11px 17px;background:#198b50;color:white;border-radius:9px;text-decoration:none;font-weight:500;margin:10px 0"><svg width="20" height="24" viewBox="0 0 20 24" aria-hidden="true"><path fill="white" d="M3 0h10l7 7v15a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2z"/><path fill="none" stroke="#198b50" stroke-width="1.4" d="M4 10h12v10H4z M4 15h12 M10 10v10"/></svg>เปิด Google Sheets จัดการสต็อก</a><p>ตรวจสอบจำนวนสินค้าพร้อมจำหน่าย</p><div style="overflow:auto"><table class="stock-table"><thead><tr><th>สินค้า</th><th>หมวดหมู่</th><th>คงเหลือ</th><th>สถานะ</th></tr></thead><tbody id="stock-body"></tbody></table></div></section>
-      <section class="panel" id="check"><h2>🔎 เช็กสถานะคำสั่งซื้อ</h2><p><a href="https://script.google.com/macros/s/AKfycbwCSB-eX7Oax6kBlGTiIbeQbcsDvIRPvZk8pqKYxLFsBlyHjk7zDEgDYzvOH8FjrKuu/exec" target="_blank" rel="noopener" style="display:inline-block;background:#0863bd;color:white;padding:12px 18px;border-radius:10px;text-decoration:none">เปิดระบบสั่งซื้อและติดตามสถานะ</a></p><p>กรอกเลขคำสั่งซื้อเพื่อตรวจสอบสถานะล่าสุด</p><form class="lookup" id="lookup"><input id="order-id" placeholder="เช่น SIT-2026-001" required><button type="submit">ตรวจสอบ</button></form><div class="result" id="lookup-result"></div><h2 style="margin-top:22px">🛍️ สั่งซื้อได้อย่างมั่นใจ</h2><p>เพิ่มสินค้าในตะกร้าเพื่อดูรายการและยอดรวมของคุณ</p></section></div>
+      <section class="panel" id="check"><h2>🔎 เช็กสถานะคำสั่งซื้อ</h2><p>กรอกเลขคำสั่งซื้อเพื่อตรวจสอบสถานะล่าสุด</p><form class="lookup" id="lookup"><input id="order-id" placeholder="กรอกเลข SIT-... จากใบยืนยัน" required><button type="submit">ตรวจสอบ</button></form><div class="result" id="lookup-result" role="status" aria-live="polite"></div><h2 style="margin-top:22px">🛍️ สั่งซื้อได้อย่างมั่นใจ</h2><p>เพิ่มสินค้าในตะกร้าเพื่อดูรายการและยอดรวมของคุณ</p></section></div>
     <section id="contact"><div class="section-head"><h2>ติดต่อ Studio IT</h2><p>ยินดีให้คำแนะนำเรื่องอุปกรณ์คอมพิวเตอร์</p></div><div class="quick-links"><a class="quick-link" href="tel:021234567"><span>☎️</span><span>โทรหาเรา<small>02-123-4567</small></span></a><a class="quick-link" href="https://line.me/ti/p/@StudioIT"><span>💬</span><span>LINE<small>@StudioIT</small></span></a><a class="quick-link" href="mailto:support@studioit.co.th"><span>✉️</span><span>อีเมล<small>support@studioit.co.th</small></span></a><a class="quick-link" href="https://maps.google.com/?q=computer+store"><span>📍</span><span>แผนที่ร้าน<small>ดูตำแหน่งร้าน</small></span></a></div></section>
   </main>
   <footer class="footer"><div class="shell footer-inner"><div><a class="brand" href="#home"><span class="brand-mark">S′</span><span>Studio <em>IT</em></span></a><p>Computer &amp; IT Store · อุปกรณ์ไอทีครบวงจร</p></div><div>โทร 02-123-4567 &nbsp;·&nbsp; support@studioit.co.th</div></div></footer>
@@ -72,7 +72,28 @@
     document.querySelector('#submit-slip').onclick=()=>{paymentLayer.classList.remove('open');document.querySelector('#popup-confirm').classList.add('open')};
     document.querySelector('#close-confirm').onclick=()=>{document.querySelector('#popup-confirm').classList.remove('open');document.querySelector('#cart-drawer').classList.remove('open');cart={};renderCart()};
     document.querySelector('#menu').onclick=()=>document.querySelector('#navlinks').classList.toggle('open');document.querySelectorAll('.navlinks a').forEach(a=>a.onclick=()=>document.querySelector('#navlinks').classList.remove('open'));
-    document.querySelector('#lookup').addEventListener('submit',e=>{e.preventDefault();const id=document.querySelector('#order-id').value.trim();const out=document.querySelector('#lookup-result');out.className='result';out.textContent='กรุณากรอกเลข '+id+' ในระบบติดตามสถานะที่เปิดขึ้น';window.open('https://script.google.com/macros/s/AKfycbwCSB-eX7Oax6kBlGTiIbeQbcsDvIRPvZk8pqKYxLFsBlyHjk7zDEgDYzvOH8FjrKuu/exec','_blank','noopener')});
+    document.querySelector('#lookup').addEventListener('submit',e=>{
+      e.preventDefault();
+      const id=document.querySelector('#order-id').value.trim();
+      const out=document.querySelector('#lookup-result');
+      const button=e.currentTarget.querySelector('button');
+      if(!id || button.disabled)return;
+      button.disabled=true;out.className='result';out.style.whiteSpace='pre-line';out.textContent='กำลังตรวจสอบสถานะ...';
+      const script=document.createElement('script');
+      let timer;
+      const finish=()=>{clearTimeout(timer);script.remove();button.disabled=false;window.studioStatusResult=()=>{}};
+      window.studioStatusResult=r=>{
+        finish();
+        if(!r){out.textContent='ไม่พบคำสั่งซื้อ กรุณาตรวจสอบเลขคำสั่งซื้อ';return}
+        if(r.error){out.textContent='ตรวจสอบสถานะไม่สำเร็จ กรุณาลองอีกครั้ง';return}
+        out.className='result success';
+        out.textContent='เลขคำสั่งซื้อ '+r.id+'\nการชำระเงิน: '+(r.payment||'-')+'\nสถานะจัดส่ง: '+(r.shipping||'-')+'\nขนส่ง: '+(r.carrier||'-')+'\nเลขพัสดุ: '+(r.tracking||'-');
+      };
+      const failed=()=>{finish();out.textContent='เชื่อมต่อไม่ได้ กรุณาลองอีกครั้ง'};
+      script.onerror=failed;timer=setTimeout(failed,20000);
+      script.src='https://script.google.com/macros/s/AKfycbwCSB-eX7Oax6kBlGTiIbeQbcsDvIRPvZk8pqKYxLFsBlyHjk7zDEgDYzvOH8FjrKuu/exec?action=status&id='+encodeURIComponent(id);
+      document.body.appendChild(script);
+    });
     render();
     // Supports a published Google Sheets CSV with columns: name, category, price, old, stock, tag, icon, image.
     if(SHEET_CSV_URL)fetch(SHEET_CSV_URL).then(r=>r.text()).then(csv=>{const rows=csv.trim().split(/\r?\n/).map(line=>line.split(',').map(v=>v.trim().replace(/^"|"$/g,'')));const headers=rows.shift().map(v=>v.toLowerCase());const get=(row,key)=>row[headers.indexOf(key)]||'';const parsed=rows.filter(r=>r[0]).map(r=>({name:get(r,'name'),category:get(r,'category')||'อื่น ๆ',price:Number(get(r,'price'))||0,old:Number(get(r,'old'))||0,stock:Number(get(r,'stock'))||0,tag:get(r,'tag')||'สินค้าแนะนำ',icon:get(r,'icon')||'💻'}));if(parsed.length){products=parsed;render()}}).catch(()=>{});
