@@ -48,7 +48,7 @@
       {name:'เว็บแคมความละเอียด 1080p',category:'อุปกรณ์เสริม',price:690,old:890,stock:6,tag:'ขายดี',icon:'📷',image:'assets/webcam-1080p.jpg'},
       {name:'พาวเวอร์ซัพพลาย 550W 80+ Bronze',category:'เคส / พาวเวอร์ซัพพลาย',price:1290,old:1590,stock:6,tag:'สินค้าแนะนำ',icon:'🔌',image:'assets/พาวเวอร์ซัพพลาย 550W_0.jpg'}
     ];
-    let products=[...starterProducts], category='ทั้งหมด', cart={};
+    let products=[], category='ทั้งหมด', cart={};
     const money=n=>'฿'+Number(n).toLocaleString('th-TH');
     function render(){
       const cats=['ทั้งหมด',...new Set(products.map(p=>p.category))];
@@ -62,11 +62,16 @@
     }
     function showToast(msg){const el=document.querySelector('#toast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1900)}
     function renderCart(){const entries=Object.entries(cart).filter(([,q])=>q>0);document.querySelector('#cart-items').innerHTML=entries.length?entries.map(([i,q])=>{const p=products[+i];return `<div class="cart-row"><span class="emoji">${p.icon||'💻'}</span><div class="details">${p.name}<small>${money(p.price)} / ชิ้น</small></div><div class="qty"><button data-qty="${i}" data-delta="-1">−</button>${q}<button data-qty="${i}" data-delta="1">+</button></div></div>`}).join(''):'<div class="empty">ยังไม่มีสินค้าในตะกร้า</div>';document.querySelector('#cart-total').textContent=money(entries.reduce((sum,[i,q])=>sum+products[+i].price*q,0));document.querySelector('#cart-count').textContent=entries.reduce((sum,[,q])=>sum+q,0)}
-    document.addEventListener('click',e=>{const f=e.target.closest('[data-cat]');if(f){category=f.dataset.cat;render()}const a=e.target.closest('[data-add]');if(a){const i=a.dataset.add;cart[i]=(cart[i]||0)+1;renderCart();showToast('เพิ่มสินค้าในตะกร้าแล้ว')}const q=e.target.closest('[data-qty]');if(q){const i=q.dataset.qty;cart[i]=(cart[i]||0)+Number(q.dataset.delta);if(cart[i]<=0)delete cart[i];renderCart()}});
+    document.addEventListener('click',e=>{const f=e.target.closest('[data-cat]');if(f){category=f.dataset.cat;render()}const a=e.target.closest('[data-add]');if(a){const i=a.dataset.add;if((cart[i]||0)>=products[+i].stock){showToast('สินค้าไม่พอ');return}cart[i]=(cart[i]||0)+1;renderCart();showToast('เพิ่มสินค้าในตะกร้าแล้ว')}const q=e.target.closest('[data-qty]');if(q){const i=q.dataset.qty;if(Number(q.dataset.delta)>0&&(cart[i]||0)>=products[+i].stock){showToast('สินค้าไม่พอ');return}cart[i]=(cart[i]||0)+Number(q.dataset.delta);if(cart[i]<=0)delete cart[i];renderCart()}});
     document.querySelector('#search').addEventListener('input',render);
     document.querySelector('#open-cart').onclick=()=>{document.querySelector('#cart-drawer').classList.add('open');renderCart()};document.querySelector('#close-cart').onclick=()=>document.querySelector('#cart-drawer').classList.remove('open');document.querySelector('#cart-drawer').onclick=e=>{if(e.target.id==='cart-drawer')e.currentTarget.classList.remove('open')};
     const paymentLayer=document.querySelector('#payment-layer');
-    document.querySelector('#checkout').textContent='ไปสั่งซื้อในระบบ Google';document.querySelector('#checkout').onclick=()=>{window.open('https://script.google.com/macros/s/AKfycbwCSB-eX7Oax6kBlGTiIbeQbcsDvIRPvZk8pqKYxLFsBlyHjk7zDEgDYzvOH8FjrKuu/exec','_blank','noopener');showToast('กรุณาเลือกสินค้าอีกครั้งในระบบสั่งซื้อ')};
+    document.querySelector('#checkout').textContent='กรอกข้อมูลจัดส่งและยืนยัน';document.querySelector('#checkout').onclick=()=>{
+      const items=Object.entries(cart).filter(([,qty])=>qty>0).map(([i,qty])=>({sku:products[Number(i)].sku,qty}));
+      if(!items.length){showToast('กรุณาเลือกสินค้าก่อน');return}
+      const checkout=new URL('https://script.google.com/macros/s/AKfycbwCSB-eX7Oax6kBlGTiIbeQbcsDvIRPvZk8pqKYxLFsBlyHjk7zDEgDYzvOH8FjrKuu/exec');checkout.searchParams.set('cart',JSON.stringify(items));
+      window.location.href=checkout.toString();
+    };
     document.querySelector('#close-payment').onclick=()=>paymentLayer.classList.remove('open');
     document.querySelector('#slip-file').addEventListener('change',e=>{const file=e.target.files[0];document.querySelector('#slip-filename').textContent=file?`เลือกไฟล์: ${file.name}`:'รองรับไฟล์รูปภาพหรือ PDF';document.querySelector('#submit-slip').disabled=!file});
     document.querySelector('#submit-slip').onclick=()=>{paymentLayer.classList.remove('open');document.querySelector('#popup-confirm').classList.add('open')};
@@ -94,7 +99,22 @@
       script.src='https://script.google.com/macros/s/AKfycbwCSB-eX7Oax6kBlGTiIbeQbcsDvIRPvZk8pqKYxLFsBlyHjk7zDEgDYzvOH8FjrKuu/exec?action=status&id='+encodeURIComponent(id);
       document.body.appendChild(script);
     });
-    render();
+    function loadCatalog(){
+      const script=document.createElement('script');let timer;
+      const fail=()=>{clearTimeout(timer);script.remove();window.studioProductsResult=()=>{};showToast('โหลดสต็อกไม่สำเร็จ กรุณารีเฟรชหน้าเว็บ')};
+      window.studioProductsResult=rows=>{
+        if(!Array.isArray(rows)){fail();return}
+        clearTimeout(timer);script.remove();window.studioProductsResult=()=>{};
+        const visuals={MOUSE:0,KEYBOARD:1,MONITOR:2};
+        products=rows.filter(p=>p && typeof p.sku==='string' && Number.isFinite(p.price) && p.price>=0 && Number.isInteger(p.stock) && p.stock>0).map(p=>{
+          const base=starterProducts[visuals[p.sku]]||{};
+          return {sku:p.sku,name:String(p.name),price:p.price,stock:p.stock,category:base.category||'สินค้าไอที',icon:base.icon||'💻',image:base.image||'',tag:'พร้อมขาย'};
+        });
+        render();renderCart();
+      };
+      script.onerror=fail;timer=setTimeout(fail,20000);script.src='https://script.google.com/macros/s/AKfycbwCSB-eX7Oax6kBlGTiIbeQbcsDvIRPvZk8pqKYxLFsBlyHjk7zDEgDYzvOH8FjrKuu/exec?action=products';document.body.appendChild(script);
+    }
+    render();loadCatalog();
     // Supports a published Google Sheets CSV with columns: name, category, price, old, stock, tag, icon, image.
     if(SHEET_CSV_URL)fetch(SHEET_CSV_URL).then(r=>r.text()).then(csv=>{const rows=csv.trim().split(/\r?\n/).map(line=>line.split(',').map(v=>v.trim().replace(/^"|"$/g,'')));const headers=rows.shift().map(v=>v.toLowerCase());const get=(row,key)=>row[headers.indexOf(key)]||'';const parsed=rows.filter(r=>r[0]).map(r=>({name:get(r,'name'),category:get(r,'category')||'อื่น ๆ',price:Number(get(r,'price'))||0,old:Number(get(r,'old'))||0,stock:Number(get(r,'stock'))||0,tag:get(r,'tag')||'สินค้าแนะนำ',icon:get(r,'icon')||'💻'}));if(parsed.length){products=parsed;render()}}).catch(()=>{});
   </script>
