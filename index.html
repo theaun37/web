@@ -107,10 +107,11 @@
         if(!Array.isArray(rows)){fail();return}
         clearTimeout(timer);script.remove();window.studioProductsResult=()=>{};
         const visuals={IT001:0,IT002:1,IT003:2,IT004:3,IT005:4,IT006:9,IT007:5,IT008:7,IT009:8};
+        const newImages={"IT010":"assets/Gemini_Generated_Image.jpeg","IT011":"assets/Gemini_Generated_Image%20(1).jpeg","IT012":"assets/Gemini_Generated_Image%20(2).jpeg","IT013":"assets/Gemini_Generated_Image%20(3).jpeg","IT014":"assets/Gemini_Generated_Image%20(4).jpeg","IT015":"assets/Gemini_Generated_Image%20(5).jpeg"};
         const categories={IT010:'อุปกรณ์เครือข่าย',IT011:'สายเชื่อมต่อ',IT012:'อุปกรณ์จัดเก็บข้อมูล',IT013:'อุปกรณ์เครือข่าย',IT014:'อุปกรณ์ระบายความร้อน',IT015:'อุปกรณ์ระบายความร้อน'};
         products=rows.filter(p=>p && typeof p.sku==='string' && Number.isFinite(p.price) && p.price>=0 && Number.isInteger(p.stock) && p.stock>=0).map(p=>{
           const base=starterProducts[visuals[p.sku]]||{};
-          return {sku:p.sku,name:String(p.name),price:p.price,stock:p.stock,category:base.category||categories[p.sku]||'สินค้าไอที',icon:base.icon||'💻',image:base.image||'',tag:p.stock>0?'พร้อมขาย':'สินค้าหมด'};
+          return {sku:p.sku,name:String(p.name),price:p.price,stock:p.stock,category:base.category||categories[p.sku]||'สินค้าไอที',icon:base.icon||'💻',image:newImages[p.sku]||base.image||'',tag:p.stock>0?'พร้อมขาย':'สินค้าหมด'};
         });
         render();renderCart();
       };
